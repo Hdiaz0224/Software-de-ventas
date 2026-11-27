@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  role     String
+
+  sales Sale[]
+}
+
+model Branch {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  stock Stock[]
+  sales Sale[]
+}
+
+model Product {
+  id         Int     @id @default(autoincrement())
+  name       String
+  barcode    String  @unique
+  price      Float
+  laboratory String
+  active     Boolean @default(true)
+
+  stocks    Stock[]
+  saleItems SaleDetail[]
+}
+
+model Stock {
+  id       Int @id @default(autoincrement())
+  quantity Int
+  minStock Int
+  maxStock Int
+
+  branchId Int
+  branch   Branch @relation(fields: [branchId], references: [id])
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id        Int      @id @default(autoincrement())
+  total     Float
+  createdAt DateTime @default(now())
+  userId    Int
+  branchId  Int
+
+  user    User         @relation(fields: [userId], references: [id])
+  branch  Branch       @relation(fields: [branchId], references: [id])
+  details SaleDetail[]
+}
+
+model SaleDetail {
+  id        Int   @id @default(autoincrement())
+  quantity  Int
+  price     Float
+  saleId    Int
+  productId Int
+
+  sale    Sale    @relation(fields: [saleId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  action    String
+  entity    String
+  entityId  Int?
+  details   String?
+  userId    Int?
+  branchId  Int?
+  createdAt DateTime @default(now())
+}
